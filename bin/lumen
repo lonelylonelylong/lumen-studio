@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Lumen Studio launcher: starts the local studio server and optionally opens a browser.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PY="${LUMEN_PYTHON:-python3}"
+PORT="${LUMEN_PORT:-8788}"
+
+cd "$ROOT"
+if [[ "${1:-}" == "--no-browser" ]]; then
+  exec "$PY" -u -m lumen
+else
+  exec "$PY" -u -m lumen --open
+fi

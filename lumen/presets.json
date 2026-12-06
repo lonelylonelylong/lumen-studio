@@ -1,0 +1,245 @@
+{
+  "canvas": [
+    {"id": "1:1", "label": "方形", "w": 1024, "h": 1024},
+    {"id": "4:5", "label": "人像", "w": 928, "h": 1152},
+    {"id": "2:3", "label": "海报", "w": 832, "h": 1248},
+    {"id": "9:16", "label": "竖屏", "w": 768, "h": 1344},
+    {"id": "4:3", "label": "经典", "w": 1152, "h": 864},
+    {"id": "3:2", "label": "胶片", "w": 1216, "h": 800},
+    {"id": "16:9", "label": "宽银幕", "w": 1344, "h": 768},
+    {"id": "21:9", "label": "电影", "w": 1536, "h": 640}
+  ],
+
+  "quality": [
+    {"id": "draft", "label": "草图", "hint": "4 步闪电 · 约快 6 倍，用来试构图"},
+    {"id": "standard", "label": "标准", "hint": "完整采样 · 日常出图"},
+    {"id": "fine", "label": "精绘", "hint": "更多步数 + 自动放大到 2560"}
+  ],
+
+  "styles": [
+    {"id": "none", "name": "无风格", "tag": "原样", "prompt": "", "negative": "", "swatch": ["#2a2a2e", "#3a3a40"]},
+    {"id": "cinema", "name": "电影剧照", "tag": "写实", "swatch": ["#1d2b38", "#c58b4a"],
+     "prompt": "cinematic film still, anamorphic lens, shallow depth of field, motivated practical lighting, subtle film grain, teal and amber color grade, 35mm, highly detailed",
+     "negative": "flat lighting, oversaturated, cartoon, plastic skin, text, watermark"},
+    {"id": "portra", "name": "胶片人像", "tag": "写实", "swatch": ["#e8c9a6", "#7c8f6a"],
+     "prompt": "shot on Kodak Portra 400, natural window light, soft pastel tones, gentle halation, fine grain, candid moment, authentic skin texture",
+     "negative": "harsh contrast, HDR, over-sharpened, airbrushed skin, digital look"},
+    {"id": "editorial", "name": "时尚大片", "tag": "写实", "swatch": ["#111111", "#d9d4cc"],
+     "prompt": "high fashion editorial photograph, medium format, sculpted directional lighting, crisp detail, confident styling, magazine cover quality",
+     "negative": "amateur snapshot, cluttered background, blurry, low resolution"},
+    {"id": "product", "name": "产品摄影", "tag": "商业", "swatch": ["#f2f0ec", "#9aa7b4"],
+     "prompt": "premium product photography, softbox lighting with gradient reflections, minimal composition, precise focus, commercial advertising quality",
+     "negative": "dust, fingerprints, distorted shape, messy background, text artifacts"},
+    {"id": "ghibli", "name": "手绘动画", "tag": "插画", "swatch": ["#9fd3c7", "#f4d58d"],
+     "prompt": "hand-painted anime background art, watercolor textures, lush natural light, gentle breeze, warm nostalgic atmosphere, detailed clouds, cel shaded characters",
+     "negative": "3d render, photorealistic, harsh outlines, muddy colors"},
+    {"id": "pixar", "name": "3D 动画", "tag": "插画", "swatch": ["#ffb86b", "#5b8def"],
+     "prompt": "stylized 3D animated film still, soft global illumination, subsurface scattering, expressive appealing character design, rich color palette, octane quality render",
+     "negative": "uncanny, photorealistic, low poly, noisy render"},
+    {"id": "picturebook", "name": "水彩绘本", "tag": "插画", "swatch": ["#f6e7d8", "#a3c4bc"],
+     "prompt": "children's picture book illustration, soft watercolor and colored pencil, paper texture, gentle pastel palette, whimsical and warm, generous negative space",
+     "negative": "dark, gritty, photorealistic, harsh shadows"},
+    {"id": "gongbi", "name": "国风工笔", "tag": "东方", "swatch": ["#c9a46a", "#8c2f2b"],
+     "prompt": "traditional Chinese gongbi painting, fine ink outlines, mineral pigments on silk, elegant composition, subtle gold leaf accents, classical atmosphere",
+     "negative": "western oil painting, photorealistic, neon colors"},
+    {"id": "ink", "name": "水墨写意", "tag": "东方", "swatch": ["#e9e5dc", "#2b2b2b"],
+     "prompt": "Chinese ink wash painting, expressive brush strokes, rice paper texture, misty mountains, generous empty space, poetic minimalism, red seal stamp",
+     "negative": "color saturation, digital gradients, clutter"},
+    {"id": "cyber", "name": "赛博霓虹", "tag": "幻想", "swatch": ["#ff2fb3", "#1de9ff"],
+     "prompt": "cyberpunk night scene, rain-soaked streets, neon signs reflecting on wet asphalt, volumetric fog, magenta and cyan rim light, dense futuristic city, blade runner mood",
+     "negative": "daylight, flat colors, low detail"},
+    {"id": "fantasy", "name": "史诗奇幻", "tag": "幻想", "swatch": ["#3b2f6b", "#e7b75f"],
+     "prompt": "epic fantasy concept art, dramatic god rays, vast scale, intricate ornate details, painterly matte painting, atmospheric perspective, legendary mood",
+     "negative": "modern objects, flat lighting, cartoonish"},
+    {"id": "noir", "name": "黑白纪实", "tag": "写实", "swatch": ["#f0f0f0", "#141414"],
+     "prompt": "black and white documentary photograph, high contrast, deep shadows, Leica 35mm, decisive moment, silver gelatin print texture",
+     "negative": "color, oversmoothed, studio look"},
+    {"id": "ukiyoe", "name": "浮世绘", "tag": "东方", "swatch": ["#e9d8b4", "#2f5d8a"],
+     "prompt": "ukiyo-e woodblock print, bold outlines, flat color planes, Prussian blue and vermilion, washi paper grain, Edo period composition",
+     "negative": "photorealistic, gradients, 3d"},
+    {"id": "clay", "name": "黏土定格", "tag": "插画", "swatch": ["#e8a87c", "#85cdca"],
+     "prompt": "claymation stop-motion style, handcrafted plasticine textures with fingerprints, miniature set, soft studio lighting, tilt-shift depth of field, charming",
+     "negative": "photorealistic skin, smooth cgi, flat"},
+    {"id": "poster", "name": "极简海报", "tag": "设计", "swatch": ["#f25c54", "#f7b267"],
+     "prompt": "minimalist graphic poster design, bold geometric shapes, limited palette, strong typography space, Swiss design, clean vector look, balanced negative space",
+     "negative": "clutter, photographic noise, gradients overload"},
+    {"id": "oil", "name": "古典油画", "tag": "绘画", "swatch": ["#5a3e2b", "#d4a35c"],
+     "prompt": "classical oil painting, chiaroscuro, visible brushwork, warm glazes, Rembrandt lighting, museum masterpiece, canvas texture",
+     "negative": "digital art, flat colors, anime"}
+  ],
+
+  "composer": [
+    {"key": "shot", "label": "景别", "single": true, "chips": [
+      {"zh": "大远景", "en": "extreme wide shot"},
+      {"zh": "全景", "en": "full shot"},
+      {"zh": "中景", "en": "medium shot"},
+      {"zh": "近景", "en": "medium close-up"},
+      {"zh": "特写", "en": "close-up"},
+      {"zh": "大特写", "en": "extreme close-up, macro detail"}
+    ]},
+    {"key": "angle", "label": "视角", "single": true, "chips": [
+      {"zh": "平视", "en": "eye-level"},
+      {"zh": "低角度仰拍", "en": "low angle, looking up"},
+      {"zh": "高角度俯拍", "en": "high angle, looking down"},
+      {"zh": "鸟瞰", "en": "bird's-eye view"},
+      {"zh": "荷兰角", "en": "dutch angle"},
+      {"zh": "过肩", "en": "over-the-shoulder shot"},
+      {"zh": "第一人称", "en": "first-person POV"}
+    ]},
+    {"key": "lens", "label": "镜头", "single": true, "chips": [
+      {"zh": "广角 24mm", "en": "24mm wide-angle lens"},
+      {"zh": "人文 35mm", "en": "35mm lens"},
+      {"zh": "标准 50mm", "en": "50mm lens, natural perspective"},
+      {"zh": "人像 85mm", "en": "85mm portrait lens, creamy bokeh"},
+      {"zh": "长焦压缩", "en": "telephoto 200mm, compressed background"},
+      {"zh": "微距", "en": "macro lens"},
+      {"zh": "移轴微缩", "en": "tilt-shift miniature effect"}
+    ]},
+    {"key": "light", "label": "光线", "chips": [
+      {"zh": "黄金时刻", "en": "golden hour sunlight"},
+      {"zh": "蓝调时刻", "en": "blue hour twilight"},
+      {"zh": "柔和窗光", "en": "soft window light"},
+      {"zh": "伦勃朗光", "en": "Rembrandt lighting"},
+      {"zh": "逆光轮廓", "en": "backlit rim light, glowing silhouette"},
+      {"zh": "丁达尔光", "en": "volumetric god rays"},
+      {"zh": "霓虹光", "en": "neon lighting"},
+      {"zh": "烛光暖调", "en": "warm candlelight"},
+      {"zh": "阴天漫射", "en": "overcast diffused light"},
+      {"zh": "硬光强影", "en": "hard sunlight, crisp shadows"},
+      {"zh": "月光", "en": "cool moonlight"},
+      {"zh": "影棚三点布光", "en": "three-point studio lighting"}
+    ]},
+    {"key": "mood", "label": "氛围", "chips": [
+      {"zh": "宁静", "en": "serene, calm"},
+      {"zh": "温暖治愈", "en": "warm and heartwarming"},
+      {"zh": "神秘", "en": "mysterious"},
+      {"zh": "忧郁", "en": "melancholic"},
+      {"zh": "梦幻", "en": "dreamy, ethereal"},
+      {"zh": "紧张悬疑", "en": "tense, suspenseful"},
+      {"zh": "史诗壮阔", "en": "epic, grand scale"},
+      {"zh": "活泼明快", "en": "playful, vibrant"},
+      {"zh": "怀旧", "en": "nostalgic"},
+      {"zh": "孤独", "en": "lonely, solitary"}
+    ]},
+    {"key": "color", "label": "色调", "single": true, "chips": [
+      {"zh": "青橙", "en": "teal and orange color grading"},
+      {"zh": "低饱和", "en": "muted desaturated palette"},
+      {"zh": "高饱和", "en": "vivid saturated colors"},
+      {"zh": "莫兰迪", "en": "soft Morandi palette"},
+      {"zh": "暖金", "en": "warm golden tones"},
+      {"zh": "冷蓝", "en": "cool blue tones"},
+      {"zh": "黑白", "en": "monochrome black and white"},
+      {"zh": "复古褪色", "en": "faded vintage film colors"}
+    ]},
+    {"key": "weather", "label": "天气", "single": true, "chips": [
+      {"zh": "晴", "en": "clear sky"},
+      {"zh": "薄雾", "en": "light morning mist"},
+      {"zh": "细雨", "en": "gentle rain, wet reflections"},
+      {"zh": "大雪", "en": "heavy snowfall"},
+      {"zh": "暴风雨", "en": "stormy sky, dramatic clouds"},
+      {"zh": "樱花飘落", "en": "falling cherry blossom petals"},
+      {"zh": "落叶", "en": "drifting autumn leaves"}
+    ]},
+    {"key": "detail", "label": "质感", "chips": [
+      {"zh": "超精细", "en": "ultra detailed"},
+      {"zh": "真实皮肤纹理", "en": "realistic skin texture"},
+      {"zh": "胶片颗粒", "en": "subtle film grain"},
+      {"zh": "景深虚化", "en": "shallow depth of field"},
+      {"zh": "体积雾", "en": "volumetric atmosphere"},
+      {"zh": "镜头光晕", "en": "gentle lens flare"},
+      {"zh": "锐利对焦", "en": "tack sharp focus"},
+      {"zh": "柔焦", "en": "soft focus glow"}
+    ]}
+  ],
+
+  "inspirations": [
+    {"title": "雨夜便利店", "prompt": "深夜街角的便利店，一只橘猫蹲在自动门前抬头望着暖黄的灯光，玻璃上挂着雨滴，路面倒映着霓虹招牌", "chips": {"shot": "全景", "light": ["霓虹光"], "mood": ["温暖治愈", "孤独"], "weather": "细雨"}, "style": "cinema", "canvas": "16:9"},
+    {"title": "云端图书馆", "prompt": "漂浮在云海之上的古老图书馆，书架如螺旋阶梯延伸向天空，一位穿斗篷的少女捧着发光的书", "chips": {"shot": "大远景", "light": ["丁达尔光"], "mood": ["梦幻", "史诗壮阔"]}, "style": "fantasy", "canvas": "2:3"},
+    {"title": "清晨花店", "prompt": "清晨的街角花店，店主正在整理一桶桶刚到的郁金香和尤加利，木质门框上挂着手写招牌", "chips": {"shot": "中景", "lens": "人文 35mm", "light": ["柔和窗光"], "mood": ["宁静"]}, "style": "portra", "canvas": "4:5"},
+    {"title": "机械鲸", "prompt": "一头由黄铜齿轮与玻璃构成的机械鲸鱼缓缓游过黄昏的城市上空，下方的人们抬头仰望", "chips": {"shot": "大远景", "angle": "低角度仰拍", "light": ["黄金时刻"], "mood": ["史诗壮阔"]}, "style": "fantasy", "canvas": "21:9"},
+    {"title": "茶席静物", "prompt": "宋代风格的茶席静物，青瓷茶盏冒着热气，竹帘透进斜光，案上一枝梅花", "chips": {"shot": "近景", "light": ["柔和窗光"], "mood": ["宁静"], "color": "低饱和"}, "style": "gongbi", "canvas": "3:2"},
+    {"title": "宇航员的花园", "prompt": "一位宇航员在火星温室里给一株向日葵浇水，透过穹顶能看到红色荒原和两颗月亮", "chips": {"shot": "中景", "light": ["逆光轮廓"], "mood": ["孤独", "温暖治愈"]}, "style": "cinema", "canvas": "16:9"},
+    {"title": "香水广告", "prompt": "一瓶琥珀色水晶香水瓶立在黑色水面上，周围漂浮着金色花瓣，水面有细微涟漪", "chips": {"shot": "特写", "lens": "微距", "light": ["影棚三点布光"], "color": "暖金"}, "style": "product", "canvas": "4:5"},
+    {"title": "夏日海边小镇", "prompt": "海边小镇的石阶小巷，白墙蓝窗，晾衣绳上的床单随风飘动，远处是碧蓝的海", "chips": {"shot": "全景", "light": ["硬光强影"], "mood": ["活泼明快", "怀旧"]}, "style": "ghibli", "canvas": "3:2"},
+    {"title": "森林小屋", "prompt": "冬夜森林中的小木屋，窗户透出温暖的炉火光，烟囱冒着烟，雪地上有一串小狐狸的脚印", "chips": {"shot": "全景", "light": ["烛光暖调", "月光"], "weather": "大雪", "mood": ["温暖治愈"]}, "style": "picturebook", "canvas": "4:3"},
+    {"title": "老唱片店", "prompt": "九十年代的老唱片店，戴耳机的少年在货架间翻找黑胶，墙上贴满褪色的演唱会海报", "chips": {"shot": "中景", "lens": "人文 35mm", "color": "复古褪色", "mood": ["怀旧"]}, "style": "portra", "canvas": "3:2"},
+    {"title": "山水长卷", "prompt": "云雾缭绕的千峰万壑，一叶扁舟行于江上，山间隐约可见亭台与瀑布", "chips": {"shot": "大远景", "weather": "薄雾", "mood": ["宁静", "史诗壮阔"]}, "style": "ink", "canvas": "21:9"},
+    {"title": "霓虹拉面摊", "prompt": "雨夜赛博都市的街边拉面摊，机器人厨师在蒸汽中忙碌，食客的义眼闪着蓝光", "chips": {"shot": "中景", "light": ["霓虹光"], "weather": "细雨", "mood": ["神秘"]}, "style": "cyber", "canvas": "16:9"}
+  ],
+
+  "edit_intents": [
+    {"icon": "◐", "label": "换背景", "text": "将背景替换为{新背景}，保持人物的外观、姿势和光线方向一致，边缘自然融合"},
+    {"icon": "✦", "label": "换服装", "text": "把人物的服装换成{新服装}，保持脸部、发型、姿势和背景不变"},
+    {"icon": "☀", "label": "改光线", "text": "将画面光线改为{光线}，重新计算阴影和高光，保持构图和主体不变"},
+    {"icon": "❄", "label": "改季节", "text": "把场景改为{季节}，相应调整植被、天气与色调，保持建筑和人物不变"},
+    {"icon": "✎", "label": "风格迁移", "text": "将整张图转换为{风格}风格，保留原有的构图、人物身份和主要元素"},
+    {"icon": "⌫", "label": "移除物体", "text": "移除画面中的{物体}，并用周围环境自然地补全被遮挡的区域"},
+    {"icon": "+", "label": "添加元素", "text": "在{位置}添加{元素}，与原图的透视、光线和质感保持一致"},
+    {"icon": "Aa", "label": "加文字", "text": "在画面{位置}加上文字“{文字内容}”，字体{字体风格}，与画面风格协调"},
+    {"icon": "☺", "label": "改表情", "text": "将人物的表情改为{表情}，保持身份特征、发型和其他一切不变"},
+    {"icon": "⟲", "label": "老照片修复", "text": "修复这张老照片：去除划痕和噪点，恢复清晰细节，自然上色，保持人物原貌"},
+    {"icon": "▣", "label": "角色三视图", "text": "根据图中角色生成角色设定三视图：正面、侧面、背面全身站姿，纯白背景，服装细节一致"},
+    {"icon": "◎", "label": "提取产品", "text": "提取图中的{产品}，放在干净的浅灰色影棚背景上，柔和投影，商业产品摄影质感"},
+    {"icon": "⧉", "label": "融合参考", "text": "让图1中的人物穿上图2中的服装，置身于图3的场景中，光线统一自然"},
+    {"icon": "◇", "label": "提升画质", "text": "提升这张图片的清晰度与细节，修正模糊和压缩痕迹，保持内容完全不变"}
+  ],
+
+  "character_actions": [
+    {"label": "日常场景", "text": "图1中的角色{动作}，场景是{场景}，保持角色的脸、发型和服装完全一致"},
+    {"label": "表情包", "text": "图1中角色的表情包：{表情}，上半身，简洁纯色背景，保持角色特征一致"},
+    {"label": "换装", "text": "图1中的角色穿着{服装}，{姿势}，保持面部特征和发型一致"},
+    {"label": "双人同框", "text": "图1中的角色与图2中的角色在{场景}里{互动}，两人外貌分别与参考保持一致"},
+    {"label": "设定海报", "text": "图1中的角色的角色海报，{姿势}，背景是{背景}，戏剧性光线，保持角色特征一致"}
+  ],
+
+  "scene_moves": [
+    {"label": "推近", "text": "The camera dollies in slowly toward the subject's face, revealing emotion"},
+    {"label": "拉远", "text": "The camera pulls back to a wide shot, revealing the surrounding environment"},
+    {"label": "右摇", "text": "The camera pans right to reveal what the subject is looking at"},
+    {"label": "左摇", "text": "The camera pans left, following the subject's movement"},
+    {"label": "反打", "text": "Reverse shot from behind the subject, looking toward the scene in front of them"},
+    {"label": "俯拍", "text": "The camera cranes up to a high-angle overhead view of the scene"},
+    {"label": "仰拍", "text": "The camera lowers to a dramatic low-angle shot looking up at the subject"},
+    {"label": "特写道具", "text": "Close-up insert shot on the object in the subject's hands"},
+    {"label": "时间推移", "text": "The same location later at night, lights turned on, the subject still there"},
+    {"label": "主体转身", "text": "The subject turns around to face the camera, medium shot"},
+    {"label": "新人物入画", "text": "A second character enters the frame from the left, the subject turns toward them"},
+    {"label": "环境建立", "text": "Establishing wide shot of the location from outside, same time of day"}
+  ],
+
+  "angle_presets": [
+    {"label": "正面", "azimuth": 0, "elevation": 0},
+    {"label": "右前 3/4", "azimuth": 2, "elevation": 0},
+    {"label": "右侧", "azimuth": 3, "elevation": 0},
+    {"label": "背面", "azimuth": 6, "elevation": 0},
+    {"label": "左侧", "azimuth": 9, "elevation": 0},
+    {"label": "左前 3/4", "azimuth": 10, "elevation": 0},
+    {"label": "高位俯拍", "azimuth": 0, "elevation": 2},
+    {"label": "顶视", "azimuth": 0, "elevation": 3}
+  ],
+
+  "refine_presets": {
+    "face": [
+      {"label": "精修五官", "text": "refine the face with natural detailed features, clear eyes, keep identity, expression and everything else unchanged"},
+      {"label": "柔化肤质", "text": "improve skin to natural healthy texture with subtle pores, keep identity and lighting unchanged"},
+      {"label": "修正手部", "text": "fix the hands to have natural anatomy with five fingers, keep everything else unchanged"}
+    ],
+    "action": [
+      {"label": "挥手", "text": "the person waves hello with the right hand, smiling, keep identity, clothing and background"},
+      {"label": "坐下", "text": "the person sits down on a chair, relaxed posture, keep identity, clothing and background"},
+      {"label": "回头", "text": "the person looks back over the shoulder toward the camera, keep identity, clothing and background"}
+    ]
+  },
+
+  "negatives": [
+    {"label": "通用", "text": "low quality, blurry, jpeg artifacts, watermark, text, logo, signature"},
+    {"label": "人物", "text": "deformed hands, extra fingers, extra limbs, bad anatomy, distorted face, asymmetrical eyes, plastic skin"},
+    {"label": "摄影", "text": "oversaturated, overexposed, HDR, cartoon, illustration, cgi"},
+    {"label": "插画", "text": "photorealistic, 3d render, noisy, muddy colors, messy lines"}
+  ],
+
+  "enhance": {
+    "label": "画质增强",
+    "text": "masterful composition, coherent lighting, high detail"
+  }
+}
