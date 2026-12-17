@@ -191,6 +191,51 @@ class GraphsAndGrok(unittest.TestCase):
         finally:
             config.LIBRARY_FILE, config.THUMB_DIR = orig_lib, orig_thumb
 
+    def test_audit_grok_multi_ref_warns(self):
+        with patch.dict(os.environ, {"XAI_API_KEY": "xai-test-key"}):
+            audit = workflows.audit_spec({
+                "mode": "edit",
+                "engine": "grok",
+                "prompt": "make it warmer",
+                "refs": [str(self.img), str(self.img)],
+            })
+        codes = {i["code"] for i in audit["issues"]}
+        self.assertIn("grok_single_ref", codes)
+
+    def test_grok_error_handling_and_large_ref_resize(self):
+        from PIL import Image
+
+        big = Path(self.tmp.name) / "big.png"
+        Image.new("RGB", (3000, 1500), "teal").save(big, "PNG")
+        uri = grok._encode_data_uri(big)
+        self.assertTrue(uri.startswith("data:image/jpeg;base64,"))
+        raw = base64.b64decode(uri.split(",", 1)[1])
+        with Image.open(io.BytesIO(raw)) as resized:
+            self.assertLessEqual(max(resized.size), grok.MAX_REF_EDGE)
+
+        out = Path(self.tmp.name) / "fail.png"
+        with patch.dict(os.environ, {"XAI_API_KEY": "xai-demo"}):
+            with patch("urllib.request.urlopen", side_effect=TimeoutError("timed out")):
+                with self.assertRaises(grok.GrokError):
+                    grok.generate(prompt="sunset", output=out)
+
+            class _BadJsonResp:
+                headers = {}
+                def __enter__(self): return self
+                def __exit__(self, *a): return False
+                def read(self): return b"not-json"
+
+            with patch("urllib.request.urlopen", return_value=_BadJsonResp()):
+                with self.assertRaises(grok.GrokError):
+                    grok.generate(prompt="sunset", output=out)
+
+            with self.assertRaises(grok.GrokError):
+                grok._extract_image_bytes({"data": [{"url": "file:///etc/passwd"}]}, timeout=5)
+
+    def test_bundled_web_and_presets_exist(self):
+        self.assertTrue((config.WEB_DIR / "index.html").is_file())
+        self.assertTrue(config.PRESETS_FILE.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

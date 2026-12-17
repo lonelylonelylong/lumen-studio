@@ -324,6 +324,34 @@ class QueueOffline(unittest.TestCase):
         client.delete_pending("own-prompt")
         client._req.assert_called_once_with("POST", "/queue", {"delete": ["own-prompt"]}, timeout=5)
 
+    def test_grok_dispatches_and_completes_when_comfy_offline(self):
+        self.e.comfy.online.return_value = False
+        jid = self.enqueue(engine="grok")[0]
+        seen_engine = []
+
+        def fake_exec(job_id, spec):
+            seen_engine.append(self.e.current_engine)
+            return self.output(job_id)
+
+        self.e._execute = fake_exec
+        dispatched = self.e._dispatch_next(wait_offline=False)
+        self.assertEqual(dispatched, jid)
+        self.assertEqual(seen_engine, ["grok"])
+        self.assertEqual(self.job(jid)["status"], "done")
+        self.assertEqual(len(self.e.store.q("select * from images")), 1)
+        self.e.comfy.online.assert_not_called()
+
+    def test_qwen_waits_when_comfy_offline(self):
+        self.e.comfy.online.return_value = False
+        jid = self.enqueue(engine="qwen")[0]
+        dispatched = self.e._dispatch_next(wait_offline=False)
+        self.assertIsNone(dispatched)
+        self.assertEqual(self.job(jid)["status"], "queued")
+        emitted = []
+        while not self.events.empty():
+            emitted.append(self.events.get_nowait())
+        self.assertTrue(any(kind == "engine" and data == {"online": False} for kind, data in emitted))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -46,7 +46,8 @@ THUMB_DIR = Path(os.environ.get("LUMEN_THUMBS", _THUMB)).expanduser()
 OUTPUT_DIR = Path(os.environ.get("LUMEN_OUTPUT", _OUT)).expanduser()
 LOG_DIR = Path(os.environ.get("LUMEN_LOGS", _LOG)).expanduser()
 
-WEB_DIR = Path(__file__).resolve().parent.parent / "web"
+_PKG_WEB = Path(__file__).resolve().parent / "web"
+WEB_DIR = _PKG_WEB if _PKG_WEB.is_dir() else Path(__file__).resolve().parent.parent / "web"
 PRESETS_FILE = Path(__file__).resolve().parent / "presets.json"
 
 # ---------------------------------------------------------------- engines

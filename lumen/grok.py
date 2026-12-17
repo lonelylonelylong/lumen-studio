@@ -7,14 +7,20 @@ configured via `XAI_IMAGE_MODEL`).
 from __future__ import annotations
 
 import base64
+import binascii
+import io
 import json
 import mimetypes
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Callable
 
 from . import config
+
+MAX_REF_BYTES = 4 * 1024 * 1024
+MAX_REF_EDGE = 2048
 
 SUPPORTED_RATIOS: list[tuple[str, float]] = [
     ("1:1", 1.0),
@@ -75,10 +81,31 @@ def quality_params(quality: str) -> dict[str, str]:
 
 
 def _encode_data_uri(path: Path) -> str:
+    raw = path.read_bytes()
     mime, _ = mimetypes.guess_type(path.name)
     if not mime or not mime.startswith("image/"):
         mime = "image/png"
-    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    try:
+        from PIL import Image, ImageOps
+        with Image.open(io.BytesIO(raw)) as im:
+            im = ImageOps.exif_transpose(im)
+            w, h = im.size
+            if len(raw) > MAX_REF_BYTES or max(w, h) > MAX_REF_EDGE:
+                im.thumbnail((MAX_REF_EDGE, MAX_REF_EDGE))
+                buf = io.BytesIO()
+                has_alpha = "A" in im.mode
+                if has_alpha:
+                    im.save(buf, "PNG", optimize=True)
+                    mime = "image/png"
+                else:
+                    if im.mode != "RGB":
+                        im = im.convert("RGB")
+                    im.save(buf, "JPEG", quality=90, optimize=True)
+                    mime = "image/jpeg"
+                raw = buf.getvalue()
+    except Exception:  # noqa: BLE001 - fall back to original bytes if Pillow fails
+        pass
+    b64 = base64.b64encode(raw).decode("ascii")
     return f"data:{mime};base64,{b64}"
 
 
@@ -140,11 +167,24 @@ def _extract_image_bytes(data: dict, timeout: int) -> bytes:
         raise GrokError("xAI API 未返回图像数据")
     first = items[0]
     if first.get("b64_json"):
-        return base64.b64decode(first["b64_json"])
+        try:
+            return base64.b64decode(first["b64_json"], validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise GrokError("xAI API 返回的图像 Base64 数据损坏") from exc
     if first.get("url"):
-        req = urllib.request.Request(first["url"], headers={"User-Agent": f"LumenStudio/{config.VERSION}"})
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read()
+        img_url = str(first["url"])
+        if urllib.parse.urlparse(img_url).scheme not in ("https", "http"):
+            raise GrokError("xAI API 返回了不受支持的图像地址协议")
+        req = urllib.request.Request(img_url, headers={"User-Agent": f"LumenStudio/{config.VERSION}"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            raise GrokError(f"下载 Grok 生成图像失败（HTTP {exc.code}）") from exc
+        except urllib.error.URLError as exc:
+            raise GrokError(f"下载 Grok 生成图像失败：{exc.reason}") from exc
+        except TimeoutError as exc:
+            raise GrokError("下载 Grok 生成图像超时，请稍后重试") from exc
     raise GrokError("xAI API 返回格式无法解析（缺少 b64_json 或 url）")
 
 
@@ -197,6 +237,8 @@ def generate(
         raise GrokError(_explain_http_error(exc)) from exc
     except urllib.error.URLError as exc:
         raise GrokError(f"无法连接 xAI API ({base_url()})：{exc.reason}") from exc
+    except TimeoutError as exc:
+        raise GrokError("xAI API 请求超时，请稍后重试") from exc
 
     if cancelled and cancelled():
         raise InterruptedError("已取消")
@@ -204,7 +246,12 @@ def generate(
     if on_progress:
         on_progress(0.85, "保存 Grok 生成结果")
 
-    parsed = json.loads(raw)
+    try:
+        parsed = json.loads(raw)
+    except ValueError as exc:
+        raise GrokError("xAI API 返回了非 JSON 响应") from exc
+    if not isinstance(parsed, dict):
+        raise GrokError("xAI API 返回格式异常")
     img_bytes = _extract_image_bytes(parsed, timeout=timeout)
 
     output.parent.mkdir(parents=True, exist_ok=True)

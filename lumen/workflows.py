@@ -352,6 +352,9 @@ def audit_spec(spec: dict) -> dict:
         eff_neg = ""
         if not grok.configured():
             issues.append({"code": "grok_key", "message": "未检测到 XAI_API_KEY 环境变量，启动服务前请先配置。"})
+        if len(refs) > 1:
+            issues.append({"code": "grok_single_ref",
+                           "message": f"xAI Grok 编辑接口每次仅使用第 1 张参考图，其余 {len(refs) - 1} 张将被忽略。"})
     elif mode == "upscale":
         params = {"model": config.UPSCALER, "largest_size": 2560}
         eff_prompt, eff_neg = "", ""

@@ -154,7 +154,7 @@ function drawLightbox() {
         }),
         B("character", "设为角色图", () => { close(); emit("view", "characters"); openCharacterEditor(null, { refs: [img.path] }); })),
       h("div", { class: "lb-actions lb-actions-sys" },
-        B("folder", "在 Finder 中显示", () => api("/api/reveal", { path: img.path }).catch(e => toast(e.message, "err"))),
+        B("folder", "在文件管理器中显示", () => api("/api/reveal", { path: img.path }).catch(e => toast(e.message, "err"))),
         B("trash", "移到废纸篓", async () => {
           if (!confirm("把这张作品移到废纸篓？")) return;
           const next = LB.list[i + 1] || LB.list[i - 1];

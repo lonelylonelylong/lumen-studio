@@ -111,7 +111,7 @@ function resultView(img) {
     T("scene", "下一镜", () => handoff(img.path, "scene")),
     moreWrap,
     h("span", { class: "div" }),
-    T("folder", "", () => api("/api/reveal", { path: img.path }).catch(e => toast(e.message, "err")), "ico-only", "在 Finder 中显示"),
+    T("folder", "", () => api("/api/reveal", { path: img.path }).catch(e => toast(e.message, "err")), "ico-only", "在文件管理器中显示"),
     h("a", { href: fileUrl(img.path), download: img.path.split("/").pop(), style: { display: "contents" } }, T("download", "", () => {}, "ico-only", "下载原图")));
   return [meta, h("div", { class: "canvas-inner" }, body), tools];
 }
@@ -133,7 +133,7 @@ function hero() {
     h("h1", {}, "今天想画点什么？"),
     h("p", {}, "从左侧写下画面，或者点一张灵感卡片开始。拖入图片即可进入编辑。"),
     h("div", { class: "inspo" }, picks.map(it => h("button", { onclick: () => applyInspiration(it) }, h("b", {}, it.title), h("span", {}, it.prompt)))),
-    h("div", { class: "shortcuts" }, h("span", {}, h("kbd", {}, "⌘↵"), " 生成"), h("span", {}, h("kbd", {}, "⌘K"), " 命令"), h("span", {}, h("kbd", {}, "⌘V"), " 粘贴图片"), h("span", {}, h("kbd", {}, "1-9"), " 切换模式")));
+    h("div", { class: "shortcuts" }, h("span", {}, h("kbd", {}, "⌘↵"), " 生成"), h("span", {}, h("kbd", {}, "⌘K"), " 命令"), h("span", {}, h("kbd", {}, "⌘V"), " 粘贴图片"), h("span", {}, h("kbd", {}, "1-8"), " 切换模式")));
 }
 
 function strip() {

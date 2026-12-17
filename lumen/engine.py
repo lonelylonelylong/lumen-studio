@@ -75,12 +75,8 @@ NODE_STAGE_BY_CLASS = {
     "LoraLoaderModelOnly": "加载 LoRA",
     "LoraLoader": "加载 LoRA",
     "LoadImage": "加载参考图",
-    "ControlNetLoader": "加载深度控制网络",
-    "AIO_Preprocessor": "提取深度结构",
-    "DepthAnythingV2Preprocessor": "提取深度结构",
     "TextEncodeQwenImage21": "理解提示词与参考图",
     "CLIPTextEncode": "理解提示词",
-    "ControlNetApplyAdvanced": "应用深度约束",
     "KSampler": "开始采样",
     "SamplerCustom": "开始采样",
     "KSamplerAdvanced": "开始采样",
@@ -294,6 +290,26 @@ class Engine:
         rows = self.store.q("select id from jobs where status='queued' order by ord limit 1")
         return rows[0]["id"] if rows else None
 
+    @staticmethod
+    def _is_grok_spec(spec: dict) -> bool:
+        return spec.get("engine") == "grok" and spec.get("mode") in workflows.GROK_MODES
+
+    def _dispatch_next(self, wait_offline: bool = True) -> str | None:
+        jid = self._next()
+        if not jid:
+            return None
+        rows = self.store.q("select spec from jobs where id=? and status='queued'", (jid,))
+        if not rows:
+            return None
+        spec = json.loads(rows[0]["spec"])
+        if not self._is_grok_spec(spec) and not self.comfy.online():
+            BUS.publish("engine", {"online": False})
+            if wait_offline:
+                time.sleep(4)
+            return None
+        self._run(jid)
+        return jid
+
     def _worker(self) -> None:
         while True:
             jid = self._next()
@@ -301,14 +317,7 @@ class Engine:
                 self.wake.wait(5)
                 self.wake.clear()
                 continue
-            rows = self.store.q("select spec from jobs where id=? and status='queued'", (jid,))
-            if not rows:
-                continue
-            if not self.comfy.online() and json.loads(rows[0]["spec"]).get("engine") != "h3":
-                BUS.publish("engine", {"online": False})
-                time.sleep(4)
-                continue
-            self._run(jid)
+            self._dispatch_next(wait_offline=True)
 
     def _run(self, jid: str) -> None:
         with self.store.tx() as db:
@@ -321,7 +330,7 @@ class Engine:
                 return
         spec = json.loads(row["spec"])
         self.current = {"id": jid}
-        self.current_engine = "h3" if spec.get("engine") == "h3" and spec.get("mode") in ("create", "edit") else "qwen"
+        self.current_engine = "grok" if self._is_grok_spec(spec) else "qwen"
         self._emit(jid)
         try:
             if jid in self.cancel_flags:

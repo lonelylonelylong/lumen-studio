@@ -67,7 +67,7 @@ async function startEngine() {
     const poll = setInterval(async () => {
       const s = await api("/api/state").catch(() => null);
       if (s?.engine.online) { clearInterval(poll); setEngine(s.engine); toast("引擎已就绪", "ok"); }
-      else if (Date.now() - t0 > 180000) { clearInterval(poll); state.engine.starting = false; setEngine({ online: false }); toast("引擎启动超时，请查看 ~/Library/Logs/Lumen/comfyui.log", "err"); }
+      else if (Date.now() - t0 > 180000) { clearInterval(poll); state.engine.starting = false; setEngine({ online: false }); toast("引擎启动超时，请检查 ComfyUI 日志（LUMEN_LOGS/comfyui.log）", "err"); }
     }, 3000);
   } catch (e) { toast(e.message, "err"); }
 }

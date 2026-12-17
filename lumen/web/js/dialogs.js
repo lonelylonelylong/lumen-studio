@@ -79,7 +79,7 @@ const COLORS = ["#e2b16a", "#ef7a6b", "#7ccf9a", "#8fb6ff", "#c39bff", "#ff9bd2"
 export function openCharacterEditor(existing, preset = {}) {
   const dlg = $("#charDialog");
   const ch = structuredClone(existing || { name: "", desc: "", tags: [], color: COLORS[Math.floor(Math.random() * COLORS.length)], refs: [], ...preset });
-  const name = h("input", { class: "input", placeholder: "例如：林夏 / 橘猫院长", value: ch.name });
+  const name = h("input", { class: "input", placeholder: "例如：林夏 / 旅人", value: ch.name });
   const desc = h("textarea", { class: "input", rows: 4, placeholder: "年龄、发型、五官、服装、标志性配饰…" });
   desc.value = ch.desc;
   const tags = h("input", { class: "input", placeholder: "标签，用空格分隔（可选）", value: (ch.tags || []).join(" ") });
@@ -132,7 +132,7 @@ export function openCharacterEditor(existing, preset = {}) {
     h("label", { class: "field" }, h("span", {}, "名字"), name),
     h("div", { class: "field" }, h("span", {}, "设定图（最多 6 张，第一张最重要）"), refsBox),
     h("label", { class: "field" }, h("span", {}, "外观描述", h("small", { style: { color: "var(--text-3)" } }, "会附加到提示词中")), desc,
-      h("small", { style: { color: "var(--text-3)" } }, "例：二十多岁的女兽医，齐肩黑色短发，圆框眼镜，白大褂内穿浅蓝衬衫，神情温和")),
+      h("small", { style: { color: "var(--text-3)" } }, "例：二十多岁的街头摄影师，齐肩黑色短发，圆框眼镜，卡其风衣斜挎胶片相机，神情沉静")),
     h("label", { class: "field" }, h("span", {}, "标签"), tags),
     h("div", { class: "field" }, h("span", {}, "标识色"), colorRow)),
     [del, h("button", { class: "ghost", onclick: () => dlg.close() }, "取消"), save]);

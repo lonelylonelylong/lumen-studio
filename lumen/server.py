@@ -7,6 +7,7 @@ import io
 import json
 import os
 import queue
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -15,6 +16,7 @@ import time
 import unicodedata
 import urllib.parse
 import uuid
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -42,7 +44,73 @@ def allowed_file(p: Path) -> bool:
     if ENGINE and ENGINE.is_known_image(str(rp)):
         return True
     lib = library.load()
-    return any(str(rp) == str(Path(x).resolve()) for c in lib["characters"] for x in c.get("refs", []))
+    for c in lib["characters"]:
+        for x in c.get("refs", []):
+            try:
+                if str(rp) == str(Path(x).resolve()):
+                    return True
+            except OSError:
+                continue
+    return False
+
+
+def _open_url(url: str) -> None:
+    if sys.platform == "darwin" and Path("/usr/bin/open").exists():
+        subprocess.run(["/usr/bin/open", url], capture_output=True, timeout=10)
+    else:
+        webbrowser.open(url)
+
+
+def _open_in_file_manager(p: Path, reveal: bool = False) -> None:
+    if sys.platform == "darwin":
+        cmd = ["/usr/bin/open", "-R", str(p)] if reveal else ["/usr/bin/open", str(p)]
+        subprocess.run(cmd, capture_output=True, timeout=10)
+    elif sys.platform == "win32":
+        if reveal:
+            subprocess.run(["explorer", "/select,", str(p)], capture_output=True, timeout=10)
+        else:
+            os.startfile(str(p))  # type: ignore[attr-defined]
+    else:
+        opener = shutil.which("xdg-open")
+        if not opener:
+            raise RuntimeError("未找到 xdg-open，无法打开文件管理器")
+        target = p.parent if reveal else p
+        subprocess.run([opener, str(target)], capture_output=True, timeout=10)
+
+
+def _trash_path(f: Path, required: bool = False) -> None:
+    if not f.exists():
+        return
+    if sys.platform == "darwin":
+        res = subprocess.run(
+            ["/usr/bin/osascript", "-e", "on run argv",
+             "-e", 'tell application "Finder" to delete (POSIX file (item 1 of argv) as alias)',
+             "-e", "end run", "--", str(f)],
+            capture_output=True, text=True, timeout=15,
+        )
+        if res.returncode != 0 and f.exists() and required:
+            detail = (res.stderr or "").strip() or "请检查 Finder 自动化权限"
+            raise RuntimeError(f"无法将文件移入废纸篓：{detail}")
+        return
+    if sys.platform.startswith("linux"):
+        for tool in (["gio", "trash"], ["trash-put"]):
+            exe = shutil.which(tool[0])
+            if exe:
+                res = subprocess.run([exe, *tool[1:], str(f)], capture_output=True, text=True, timeout=15)
+                if res.returncode == 0 or not f.exists():
+                    return
+                if required:
+                    raise RuntimeError(f"无法将文件移入废纸篓：{(res.stderr or '').strip() or tool[0]}")
+                return
+        trash_files = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "Trash/files"
+        trash_files.mkdir(parents=True, exist_ok=True)
+        dest = trash_files / f.name
+        if dest.exists():
+            dest = trash_files / f"{f.stem}_{uuid.uuid4().hex[:6]}{f.suffix}"
+        shutil.move(str(f), str(dest))
+        return
+    if required:
+        raise RuntimeError("当前系统暂不支持移入回收站，请在文件管理器中手动删除")
 
 
 def local_assets(scope: str = "output", offset: int = 0, limit: int = 24, query: str = "") -> dict:
@@ -291,34 +359,26 @@ class Handler(BaseHTTPRequestHandler):
                 ENGINE.favorite(str(data.get("path")), bool(data.get("value")))
                 return self._json({"ok": True})
             if path == "/api/gallery/trash":
-                p = Path(str(data.get("path")))
-                if not ENGINE.is_known_image(str(p)):
+                raw_path = str(data.get("path"))
+                p = Path(raw_path)
+                known_key = raw_path if ENGINE.is_known_image(raw_path) else (
+                    str(p.resolve()) if p.exists() and ENGINE.is_known_image(str(p.resolve())) else ""
+                )
+                if not known_key:
                     raise ValueError("只能删除画坊生成的作品")
-                def _trash_file(f: Path, required: bool = False) -> None:
-                    if not f.exists():
-                        return
-                    res = subprocess.run(
-                        ["/usr/bin/osascript", "-e", "on run argv",
-                         "-e", 'tell application "Finder" to delete (POSIX file (item 1 of argv) as alias)',
-                         "-e", "end run", "--", str(f)],
-                        capture_output=True, text=True, timeout=15,
-                    )
-                    if res.returncode != 0 and f.exists() and required:
-                        detail = (res.stderr or "").strip() or "请检查 Finder 自动化权限"
-                        raise RuntimeError(f"无法将文件移入废纸篓：{detail}")
-                _trash_file(p, required=True)
-                _trash_file(p.with_suffix(".json"), required=False)
-                _trash_file(Path(str(p) + ".json"), required=False)
-                ENGINE.forget_image(str(p))
+                _trash_path(p, required=True)
+                _trash_path(p.with_suffix(".json"), required=False)
+                _trash_path(Path(str(p) + ".json"), required=False)
+                ENGINE.forget_image(known_key)
                 return self._json({"ok": True})
             if path == "/api/reveal":
                 p = Path(str(data.get("path")))
                 if not allowed_file(p):
                     raise ValueError("文件不可用")
-                subprocess.run(["/usr/bin/open", "-R", str(p)], capture_output=True, timeout=10)
+                _open_in_file_manager(p, reveal=True)
                 return self._json({"ok": True})
             if path == "/api/open-output":
-                subprocess.run(["/usr/bin/open", str(config.OUTPUT_DIR)], capture_output=True, timeout=10)
+                _open_in_file_manager(config.OUTPUT_DIR, reveal=False)
                 return self._json({"ok": True})
             if path == "/api/library/upsert":
                 return self._json(library.upsert(str(data.get("kind")), data.get("item") or {}))
@@ -379,5 +439,5 @@ def serve(open_browser: bool = False) -> None:
     url = f"http://{config.HOST}:{config.PORT}/"
     print(f"{config.APP_NAME} 已就绪  {url}", flush=True)
     if open_browser:
-        threading.Timer(0.4, lambda: subprocess.run(["/usr/bin/open", url])).start()
+        threading.Timer(0.4, lambda: _open_url(url)).start()
     srv.serve_forever()

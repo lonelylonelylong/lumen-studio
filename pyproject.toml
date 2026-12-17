@@ -18,3 +18,6 @@ lumen-studio = "lumen.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["lumen*"]
+
+[tool.setuptools.package-data]
+lumen = ["presets.json", "web/*", "web/js/*"]
