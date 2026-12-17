@@ -31,6 +31,12 @@ class ProcessExit(BaseException):
 
 
 class QueueOffline(unittest.TestCase):
+    if not hasattr(unittest.TestCase, "enterContext"):
+        def enterContext(self, cm):  # Python 3.10 compatibility
+            res = cm.__enter__()
+            self.addCleanup(cm.__exit__, None, None, None)
+            return res
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
